@@ -14,13 +14,14 @@ from PIL import Image
 
 SITE = Path(sys.argv[1])
 OUT = Path(__file__).parent / "assets"
-W, CELL, LEFT = 760, 19, 40     # sheet width, dot spacing, left margin
+W, CELL, LEFT = 760, 19, 6      # image width, height step, left margin
+README_W = 846                  # width GitHub gives a profile README on desktop
 
-# same colours as the site's style.css
+# same colours as the site's style.css, except bg, which is GitHub's own page colour
 THEMES = {
-    "light": dict(bg="#e8dfcc", dot="#2b2b2b", dot_o=.13, surface="#f4eee1", text="#2b2b2b", muted="#5a554c",
+    "light": dict(bg="#ffffff", surface="#f4eee1", text="#2b2b2b", muted="#5a554c",
                   accent="#a84608", blue="#86e0e8", info="#065c82", hi="#e8741f", border="#2b2b2b", shadow="#2b2b2b"),
-    "dark": dict(bg="#2b2b2b", dot="#e8dfcc", dot_o=.11, surface="#353535", text="#e8dfcc", muted="#b1a998",
+    "dark": dict(bg="#0d1117", surface="#353535", text="#e8dfcc", muted="#b1a998",
                  accent="#e8741f", blue="#5f8e93", info="#7fb0b5", hi="#e8741f", border="#e8dfcc", shadow="#5f8e93"),
 }
 
@@ -98,11 +99,11 @@ class Sheet:
     def save(self, name, h, x0=0, w=W):
         assert h % CELL == 0, (name, h)
         c = self.c
+        h = round(h * README_W / W) * W / README_W   # whole pixels at README width, so strips meet without gaps
         defs = "".join(f'<path id="{k}" d="{v}"/>' for k, v in self.glyphs.items() if v)
         (OUT / name).write_text(
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} 0 {w} {h}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"><defs>{defs}'
-            f'<pattern id="dots" width="{CELL}" height="{CELL}" patternUnits="userSpaceOnUse"><circle cx="9.5" cy="9.5" r="1" fill="{c["dot"]}" fill-opacity="{c["dot_o"]}"/></pattern></defs>'
-            f'<path fill="{c["bg"]}" d="M-9 -9H{W + 9}V{h + 9}H-9z"/><path fill="url(#dots)" d="M-9 -9H{W + 9}V{h + 9}H-9z"/>{"".join(self.body)}</svg>\n')
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.4f} 0 {w:.4f} {h:.4f}" width="{w * README_W / W:.0f}" height="{h * README_W / W:.0f}" preserveAspectRatio="xMidYMid slice"><defs>{defs}'
+            f'</defs>{"".join(self.body)}</svg>\n')
 
 
 def outline(font, gid):
@@ -152,8 +153,8 @@ def nav(t):
         s.text(x + w / 2, 32.5, l, 16, "d", 600, anchor="middle")
         x += w + gap
         edges.append(x - gap / 2 + 2)
-    # cut into linkable slices; widths in quarter-percent steps so they add up exactly
-    step = W / 400
+    # cut into linkable slices; each one a whole number of pixels at README width
+    step = W / README_W
     cuts = [0] + [round(((W - sum(ws) - 3 * gap) / 2 - 6) / step) * step] + [round(e / step) * step for e in edges[1:]] + [W]
     for name, a, b in zip(["left"] + NAV + ["right"], cuts, cuts[1:]):
         s.save(f"nav-{name}-{t}.svg", 76, a, b - a)
@@ -206,7 +207,8 @@ def certs(t):
     items = [("worldquant-gold", "WorldQuant BRAIN Gold", "WorldQuant Challenge"),
              ("coderush-2026", "CodeRush: Winner", "S-Vyasa University, 2026"),
              ("unity-junior-programmer", "Unity Junior Programmer", "Unity certification badge")]
-    cw, gap = 210, 22
+    gap = 22
+    cw = (W - 2 * LEFT - 6 - 2 * gap) // 3
     for i, (f, title, sub) in enumerate(items):
         x = LEFT + i * (cw + gap)
         s.box(x, 8, cw, 218, 14, shadow=6)
@@ -263,7 +265,7 @@ for t in THEMES:
 
 links = [None, URL + "#projects", URL + "#memory", URL + "#certificates", "mailto:tdpatelmail@gmail.com", None]
 alts = ["", "Projects", "Work log", "Certificates", "Contact", ""]
-row = "".join(pic(f"nav-{n}", a, f"{w:g}%", l) for n, a, w, l in zip(["left"] + NAV + ["right"], alts, widths, links))
+row = "".join(pic(f"nav-{n}", a, f"{int(w * 1e4) / 1e4:.4f}%", l) for n, a, w, l in zip(["left"] + NAV + ["right"], alts, widths, links))
 parts = [pic("hero", "Tejas Dharmendra Patel. I build tools that test ideas honestly: trading research, AI systems and the software that runs real businesses.", link=URL),
          row, pic("h-projects", "Projects", link=URL + "#projects")]
 for c in CARDS:
