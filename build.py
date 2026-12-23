@@ -1,4 +1,4 @@
-"""Draws the profile images in assets/ in the style of nst-portfolio-project.
+"""Draws the profile images in images/ in the style of nst-portfolio-project.
 
 Needs: pip install fonttools brotli uharfbuzz pillow
 Run:   python build.py ../nst-portfolio-project
@@ -13,7 +13,7 @@ from fontTools.ttLib import TTFont
 from PIL import Image
 
 SITE = Path(sys.argv[1])
-OUT = Path(__file__).parent / "assets"
+OUT = Path(__file__).parent / "images"
 W, CELL, LEFT = 760, 19, 6      # image width, height step, left margin
 README_W = 846                  # width GitHub gives a profile README on desktop
 
@@ -248,8 +248,8 @@ URL = "https://tdpatelgit.github.io/nst-portfolio-project/"
 
 
 def pic(name, alt, width="100%", link=None):
-    p = (f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/{name}-dark.svg">'
-         f'<img src="assets/{name}-light.svg" width="{width}" align="top" alt="{alt}"></picture>')
+    p = (f'<picture><source media="(prefers-color-scheme: dark)" srcset="images/{name}-dark.svg">'
+         f'<img src="images/{name}-light.svg" width="{width}" align="top" alt="{alt}"></picture>')
     return f'<a href="{link}">{p}</a>' if link else p
 
 
