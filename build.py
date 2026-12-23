@@ -100,9 +100,9 @@ class Sheet:
         c = self.c
         defs = "".join(f'<path id="{k}" d="{v}"/>' for k, v in self.glyphs.items() if v)
         (OUT / name).write_text(
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} 0 {w} {h}" width="{w}" height="{h}"><defs>{defs}'
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} 0 {w} {h}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"><defs>{defs}'
             f'<pattern id="dots" width="{CELL}" height="{CELL}" patternUnits="userSpaceOnUse"><circle cx="9.5" cy="9.5" r="1" fill="{c["dot"]}" fill-opacity="{c["dot_o"]}"/></pattern></defs>'
-            f'<path fill="{c["bg"]}" d="M0 0H{W}V{h}H0z"/><path fill="url(#dots)" d="M0 0H{W}V{h}H0z"/>{"".join(self.body)}</svg>\n')
+            f'<path fill="{c["bg"]}" d="M-9 -9H{W + 9}V{h + 9}H-9z"/><path fill="url(#dots)" d="M-9 -9H{W + 9}V{h + 9}H-9z"/>{"".join(self.body)}</svg>\n')
 
 
 def outline(font, gid):
